@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أفكارك - صبري</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Tahoma,Arial,sans-serif;
+}
+
+body{
+min-height:100vh;
+background:linear-gradient(-45deg,#0f172a,#1e293b,#2563eb,#0f172a);
+background-size:400% 400%;
+animation:bg 12s ease infinite;
+color:white;
+overflow-x:hidden;
+}
+
+@keyframes bg{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+.watermark{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:90px;
+font-weight:bold;
+opacity:.05;
+pointer-events:none;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:30px;
+text-align:center;
+}
+
+h1{
+font-size:42px;
+margin-bottom:10px;
+}
+
+.subtitle{
+opacity:.8;
+margin-bottom:25px;
+}
+
+.card{
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(10px);
+padding:25px;
+border-radius:20px;
+margin-bottom:20px;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+margin:5px;
+font-size:16px;
+}
+
+.primary{
+background:#2563eb;
+color:white;
+}
+
+.success{
+background:#16a34a;
+color:white;
+}
+
+.warning{
+background:#f59e0b;
+color:black;
+}
+
+.ideaTitle{
+font-size:28px;
+margin:15px 0;
+}
+
+.ideaDesc{
+font-size:18px;
+line-height:1.8;
+}
+
+.stats{
+display:flex;
+justify-content:center;
+gap:20px;
+flex-wrap:wrap;
+margin-top:20px;
+}
+
+.stat{
+background:rgba(255,255,255,.08);
+padding:15px;
+border-radius:12px;
+min-width:150px;
+}
+
+.favorite{
+text-align:right;
+margin-top:20px;
+}
+
+.favorite li{
+margin:8px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="watermark">
+أفكارك - صبري
+</div>
+
+<div class="container">
+
+<h1>💡 مولد أفكار المشاريع</h1>
+
+<p class="subtitle">
+احصل على فكرة مشروع جديدة كل مرة
+</p>
+
+<div class="card">
+
+<button class="primary" onclick="generateIdea()">
+توليد فكرة
+</button>
+
+<button class="success" onclick="saveFavorite()">
+حفظ بالمفضلة
+</button>
+
+<button class="warning" onclick="copyIdea()">
+نسخ الفكرة
+</button>
+
+<div id="ideaBox">
+
+<h2 class="ideaTitle">
+اضغط على زر توليد فكرة
+</h2>
+
+<p class="ideaDesc">
+سيظهر وصف المشروع هنا
+</p>
+
+</div>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<h3>عدد الأفكار</h3>
+<p id="count">0</p>
+</div>
+
+<div class="stat">
+<h3>المفضلة</h3>
+<p id="favCount">0</p>
+</div>
+
+</div>
+
+<div class="card favorite">
+
+<h2>⭐ الأفكار المفضلة</h2>
+
+<ul id="favorites"></ul>
+
+</div>
+
+</div>
+
+<script>
+
+const ideas=[
+
+{
+title:"مساعد دراسة ذكي",
+desc:"ينظم المواد ويقترح خطط مذاكرة ويتابع التقدم."
+},
+
+{
+title:"منصة تعلم مهارات",
+desc:"تحديات يومية مع نظام نقاط وشارات."
+},
+
+{
+title:"مدير مصروفات",
+desc:"يتابع النفقات والدخل ويعرض تقارير."
+},
+
+{
+title:"مولد أفكار أعمال",
+desc:"يقترح أفكار مشاريع حسب المجال."
+},
+
+{
+title:"مفكرة سحابية",
+desc:"حفظ وتنظيم الملاحظات بسهولة."
+},
+
+{
+title:"منصة مراجعة",
+desc:"بطاقات مراجعة واختبارات قصيرة."
+},
+
+{
+title:"موقع أهداف شخصية",
+desc:"يتابع الأهداف اليومية والأسبوعية."
+},
+
+{
+title:"مساعد إنتاجية",
+desc:"يجمع المهام والمؤقت والإحصائيات."
+}
+
+];
+
+let currentIdea=null;
+
+let count=
+parseInt(localStorage.getItem("ideaCount"))||0;
+
+document.getElementById("count").innerText=count;
+
+function generateIdea(){
+
+currentIdea=
+ideas[Math.floor(Math.random()*ideas.length)];
+
+document.getElementById("ideaBox").innerHTML=
+
+'<h2 class="ideaTitle">'+
+currentIdea.title+
+'</h2>'+
+
+'<p class="ideaDesc">'+
+currentIdea.desc+
+'</p>';
+
+count++;
+
+localStorage.setItem("ideaCount",count);
+
+document.getElementById("count").innerText=count;
+
+}
+
+function saveFavorite(){
+
+if(!currentIdea)return;
+
+let favs=
+JSON.parse(localStorage.getItem("favorites"))||[];
+
+favs.push(currentIdea);
+
+localStorage.setItem(
+"favorites",
+JSON.stringify(favs)
+);
+
+loadFavorites();
+
+}
+
+function loadFavorites(){
+
+let favs=
+JSON.parse(localStorage.getItem("favorites"))||[];
+
+let list=
+document.getElementById("favorites");
+
+list.innerHTML="";
+
+favs.forEach(item=>{
+
+let li=document.createElement("li");
+
+li.innerText=
+item.title+" - "+item.desc;
+
+list.appendChild(li);
+
+});
+
+document.getElementById("favCount")
+.innerText=favs.length;elyamany
+/
+index.html
+in
+main
+
+Edit
+
+Preview
+
+
+}
+
+function copyIdea(){
+
+if(!currentIdea)return;
+
+navigator.clipboard.writeText(
+currentIdea.title+
+" - "+
+currentIdea.desc
+);
+
+alert("تم نسخ الفكرة");
+}
+
+loadFavorites();
+
+</script>
+
+</body>
+</html>
